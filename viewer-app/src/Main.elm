@@ -756,9 +756,55 @@ view model =
         ]
 
 
-viewShortcutHelp : Html Msg
-viewShortcutHelp =
-    ShortcutHelp.view { rows = Shortcuts.helpRows, onClose = ToggleShortcutHelp }
+viewShortcutHelp : Model -> Html Msg
+viewShortcutHelp model =
+    let
+        baseRows =
+            List.map
+                (Tuple.mapSecond (List.filter (\( keys, _ ) -> keys /= "Space")))
+                Shortcuts.helpRows
+
+        touchGroup =
+            [ ( "Touch"
+              , [ ( "One finger drag", "Orbit / look" )
+                , ( "Two finger drag", "Pan" )
+                , ( "Pinch", "Zoom / walk" )
+                , ( "Two finger twist", "Rotate" )
+                ]
+              )
+            ]
+
+        simulationGroup =
+            if model.simulation.simulationAvailable then
+                [ ( "Simulation"
+                  , [ ( "Click a gear", "Make it the motor" )
+                    , ( "Space", "Play / pause" )
+                    ]
+                  )
+                ]
+
+            else
+                []
+    in
+    div
+        [ Attr.style "position" "absolute"
+        , Attr.style "inset" "0"
+        , Attr.style "z-index" "30"
+        , Attr.style "pointer-events" "none"
+        ]
+        [ div
+            [ Attr.style "position" "absolute"
+            , Attr.style "inset" "0"
+            , Attr.style "background" "color-mix(in srgb, var(--color-brand) 18%, transparent)"
+            , Attr.style "pointer-events" "auto"
+            , Html.Events.onClick ToggleShortcutHelp
+            ]
+            []
+        , ShortcutHelp.view
+            { rows = baseRows ++ simulationGroup ++ touchGroup
+            , onClose = ToggleShortcutHelp
+            }
+        ]
 
 
 {-| The camera globe in the bottom-right corner, with the walk, play/pause and
@@ -929,7 +975,7 @@ viewOverlay model =
             ++ modeOverlays
             -- Shortcuts work in both UI modes, so the reference does too.
             ++ (if model.showShortcutHelp then
-                    [ viewShortcutHelp ]
+                    [ viewShortcutHelp model ]
 
                 else
                     []
