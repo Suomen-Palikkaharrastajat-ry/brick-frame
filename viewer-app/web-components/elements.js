@@ -50,6 +50,7 @@ class BaseBricksElement extends HTMLElement {
   static get observedAttributes() {
     return [
       'src',
+      'model-hash',
       'controls',
       'debug',
       'ldraw-base',
@@ -135,7 +136,8 @@ class BaseBricksElement extends HTMLElement {
     }
 
     if (
-      name === 'worker-mode'
+      name === 'model-hash'
+      || name === 'worker-mode'
       || name === 'worker-url'
       || name === 'controls'
       || name === 'motor-index'
@@ -189,6 +191,11 @@ class BaseBricksElement extends HTMLElement {
     // Only 'walk' is meaningful; 'orbit' is the default the viewer already uses.
     if (String(this.getAttribute('camera-navigation') ?? '').trim().toLowerCase() === 'walk') {
       params.push('nav=walk')
+    }
+
+    const rawModelHash = String(this.getAttribute('model-hash') ?? '').trim().replace(/^#/, '')
+    if (rawModelHash) {
+      params.unshift(rawModelHash)
     }
 
     return params.join('&')
